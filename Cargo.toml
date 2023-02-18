@@ -12,7 +12,8 @@ documentation = "https://docs.rs/hyper-rustls/"
 
 [dependencies]
 http = "0.2"
-hyper = { git = "https://github.com/hyperium/hyper.git", default-features = false, features = ["client"] }
+http-body-util = "0.1.0-rc.2"
+hyper = { git = "https://github.com/hyperium/hyper.git", default-features = false, features = ["client", "server"] }
 hyper-util = { git = "https://github.com/hyperium/hyper-util.git", rev = "91d8b0a", features = ["runtime", "http1", "http2", "tcp", "client"] }
 log = { version = "0.4.4", optional = true }
 rustls-native-certs = { version = "0.6", optional = true }
@@ -23,8 +24,8 @@ webpki-roots = { version = "0.25", optional = true }
 futures-util = { version = "0.3", default-features = false }
 
 [dev-dependencies]
-# hyper = { version = "0.14", features = ["full"] }
-# rustls = { version = "0.21.0", default-features = false, features = ["tls12"] }
+hyper = { version = "1", features = ["full"] }
+rustls = { version = "0.21.0", default-features = false, features = ["tls12"] }
 rustls-pemfile = "1.0.0"
 tokio = { version = "1.0", features = ["io-std", "macros", "net", "rt-multi-thread"] }
 

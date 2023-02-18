@@ -34,7 +34,7 @@ async fn run_server() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         Some(ref p) => p.to_owned(),
         None => "1337".to_owned(),
     };
-    let addr = format!("127.0.0.1:{}", port).parse()?;
+    let addr = format!("127.0.0.1:{}", port);
 
     // Load public certificate.
     let certs = load_certs("examples/sample.pem")?;
@@ -42,6 +42,7 @@ async fn run_server() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let key = load_private_key("examples/sample.rsa")?;
     // Build TLS configuration.
 
+    let acceptor = TlsAcceptor::from(tls_cfg);
     // Create a TCP listener via tokio.
     let incoming = AddrIncoming::bind(&addr)?;
     let acceptor = TlsAcceptor::builder()
@@ -54,22 +55,27 @@ async fn run_server() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
     // Run the future, keep going until an error occurs.
     println!("Starting to serve on https://{}.", addr);
-    server.await?;
-    Ok(())
-}
+    loop {
+        let (stream, _) = listener.accept().await?;
+        let acceptor = acceptor.clone();
 
 // Custom echo service, handling two different routes and a
 // catch-all 404 responder.
-async fn echo(req: Request<Body>) -> Result<Response<Body>, hyper::Error> {
-    let mut response = Response::new(Body::empty());
+async fn echo(req: Request<Incoming>) -> Result<Response<Full<Bytes>>, hyper::Error> {
+    let mut response = Response::default();
     match (req.method(), req.uri().path()) {
         // Help route.
         (&Method::GET, "/") => {
-            *response.body_mut() = Body::from("Try POST /echo\n");
+            *response.body_mut() = Full::new(Bytes::from("Try POST /echo\n"));
         }
         // Echo service route.
         (&Method::POST, "/echo") => {
-            *response.body_mut() = req.into_body();
+            *response.body_mut() = Full::new(
+                req.into_body()
+                    .collect()
+                    .await?
+                    .to_bytes(),
+            );
         }
         // Catch-all 404.
         _ => {
