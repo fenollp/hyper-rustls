@@ -4,11 +4,9 @@ use std::io;
 use std::pin::Pin;
 use std::sync::Arc;
 
+use crate::acceptor::AddrIncoming;
 use futures_util::ready;
-use hyper::server::{
-    accept::Accept,
-    conn::{AddrIncoming, AddrStream},
-};
+use hyper::server::{accept::Accept, conn::AddrStream};
 use rustls::{ServerConfig, ServerConnection};
 use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
 

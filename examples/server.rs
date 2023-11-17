@@ -34,7 +34,7 @@ async fn run_server() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         Some(ref p) => p.to_owned(),
         None => "1337".to_owned(),
     };
-    let addr = format!("127.0.0.1:{}", port);
+    let addr = format!("127.0.0.1:{port}").parse()?;
 
     // Load public certificate.
     let certs = load_certs("examples/sample.pem")?;
@@ -54,10 +54,10 @@ async fn run_server() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let server = Server::builder(acceptor).serve(service);
 
     // Run the future, keep going until an error occurs.
-    println!("Starting to serve on https://{}.", addr);
-    loop {
-        let (stream, _) = listener.accept().await?;
-        let acceptor = acceptor.clone();
+    println!("Starting to serve on https://{addr}.");
+    server.await?;
+    Ok(())
+}
 
 // Custom echo service, handling two different routes and a
 // catch-all 404 responder.
